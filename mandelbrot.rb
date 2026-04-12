@@ -9,6 +9,8 @@ SCALE = 1
 UPDATES_BETWEEN_CALCULATIONS = 8
 ZOOM_FACTOR = 0.6
 
+system "gcc -pthread -O2 -c mandelbrot.c"
+
 # Mandelbrot set viewer
 class Mandelbrot < Gosu::Window
   def initialize
@@ -109,7 +111,7 @@ class Mandelbrot < Gosu::Window
     size * scale * (pos - full / 2.0) / full - offset
   end
 
-  inline { |builder| DATA.read.split('//---').each { |code| builder.c(code) } }
+  inline { |builder| DATA.read.split('//---').each { |code| builder.c(code.gsub('NR_OF_THREADS', NR_OF_THREADS.to_s)) } }
 end
 
 Mandelbrot.new.show
@@ -139,3 +141,38 @@ void copy_zoomed(VALUE dest, VALUE src, VALUE x_offset, VALUE zoom) {
     d_arr[i] = s_arr[NUM2INT(x_offset) + x];
   }
 }
+
+//---
+
+static double coordinate(double size, double scale, int pos, int full, double offset) {
+  return size * scale * (pos - full / 2.0) / full - offset;
+}
+
+static void* executor(void* ptr) {
+  long index = (long) ptr;
+  for (int row = 0; row < 1080; ++row) {
+    double y = coordinate(size, 0.6, row, 1080, y_offset);
+    for (int col = index; col < 1920; col += NR_OF_THREADS) {
+      double x = coordinate(size, 1.0, col, 1920, -x_offset);
+      result[row][col] = (iterations(x, y) - 1) * NR_OF_COLORS / max;
+    }
+  }
+  return 0;
+}
+
+void calculate() {
+  pthread_t threads[NR_OF_THREADS];
+  for (long t = 0; t < NR_OF_THREADS; ++t) {
+    if (pthread_create(&threads[t], NULL, executor, (void*) t)) {
+      fprintf(stderr, "Error creating thread\n");
+      return;
+    }
+  }
+  for (long t = 0; t < NR_OF_THREADS; ++t) {
+    if (pthread_join(threads[t], NULL)) {
+      fprintf(stderr, "Error joining thread\n");
+      return;
+    }
+  }
+}
+

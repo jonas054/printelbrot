@@ -22,6 +22,20 @@ double y_offset = 0.1080729;
 double x_offset = -0.6386042;
 int max = 60;
 
+void set_parameters(int a_window_height,
+                    int a_window_width,
+                    double a_size,
+                    double a_y_offset,
+                    double an_x_offset,
+                    int a_max) {
+  window_height = a_window_height;
+  window_width = a_window_width;
+  size = a_size;
+  y_offset = a_y_offset;
+  x_offset = an_x_offset;
+  max = a_max;
+}
+
 const int COLORS[] = {
   18,   // midnightblue,
   19,   // darkblue,
