@@ -8,6 +8,7 @@ NR_OF_THREADS = 5
 SCALE = 1
 UPDATES_BETWEEN_CALCULATIONS = 8
 ZOOM_FACTOR = 0.6
+MAX_EXPONENT = 5
 
 system "gcc -pthread -O2 -c mandelbrot.c"
 
@@ -62,7 +63,7 @@ class Mandelbrot < Gosu::Window
     @threads.each(&:join)
     @result_to_draw = @last_result = @current_result
     @size *= ZOOM_FACTOR
-    @max *= 1.2
+    @max = @max / ZOOM_FACTOR**(1.0 / MAX_EXPONENT)
   end
 
   def start_new_calculation
