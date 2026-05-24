@@ -133,9 +133,9 @@ long iterations(double x, double y, int max) {
 //---
 
 void copy_zoomed(VALUE dest, VALUE src, VALUE x_offset, VALUE zoom) {
-  int d_len = RARRAY(dest)->as.heap.len;
+  long d_len = RARRAY(dest)->as.heap.len;
   const VALUE* s_arr = RARRAY(src)->as.heap.ptr;
-  VALUE* d_arr = RARRAY(dest)->as.heap.ptr;
+  VALUE* d_arr = (VALUE*) RARRAY(dest)->as.heap.ptr;
   for (int i = 0; i < d_len; i++) {
     int x = i * NUM2DBL(zoom);
     d_arr[i] = s_arr[NUM2INT(x_offset) + x];
