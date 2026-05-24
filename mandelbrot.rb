@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'gosu'
+require 'gosu' # draw_rect()
 require 'inline'
 require 'rainbow'
 
