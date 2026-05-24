@@ -20,7 +20,6 @@ class Mandelbrot < Gosu::Window
     @max = 100
     @size = 8
     @updates_left_before_calc = 0
-    @hue_offset = 0
   end
 
   def update
@@ -42,7 +41,6 @@ class Mandelbrot < Gosu::Window
     return unless @result_to_draw
 
     start = Time.now
-    @hue_offset += 1
     @result_to_draw.each_with_index { |row, y| draw_row(row, y) }
     puts Rainbow("draw: #{Time.now - start}").cyan
   end
@@ -90,8 +88,9 @@ class Mandelbrot < Gosu::Window
     if value >= @max
       Gosu::Color::BLACK
     else
-      Gosu::Color.from_hsv((@hue_offset + 3 * 360 * value / @max) % 360,
-                           1.0, 0.5 - 1.0 * value / @max / 2)
+      Gosu::Color.from_hsv((3 * 360 * value / @max) % 360,
+                           1.0,
+                           0.5 - 1.0 * value / @max / 2)
     end
   end
 
