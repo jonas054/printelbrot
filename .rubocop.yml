@@ -7,3 +7,12 @@ Naming/MethodParameterName:
   AllowedNames:
     - x
     - y
+
+Lint/AmbiguousOperatorPrecedence:
+  Enabled: false
+
+Style/FrozenStringLiteralComment:
+  Enabled: false
+
+Style/SelfAssignment:
+  Enabled: false
