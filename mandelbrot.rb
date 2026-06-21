@@ -18,6 +18,8 @@ class Mandelbrot < Gosu::Window
   def update
     @turn = start = Time.now
     @size *= ZOOM_FACTOR
+    exit if @size < 1e-10
+
     @max = @max / ZOOM_FACTOR**(1.0 / MAX_EXPONENT)
     executor
     puts "Update: #{Time.now - start}"
