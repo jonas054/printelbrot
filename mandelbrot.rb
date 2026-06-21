@@ -16,13 +16,17 @@ class Mandelbrot < Gosu::Window
   end
 
   def update
+    @turn = start = Time.now
     @size *= ZOOM_FACTOR
     @max = @max / ZOOM_FACTOR**(1.0 / MAX_EXPONENT)
     executor
+    puts "Update: #{Time.now - start}"
   end
 
   def draw
+    start = Time.now
     @current_result&.each_with_index { |row, y| draw_row(row, y) }
+    puts "Draw: #{Time.now - start}, turn: #{Time.now - @turn}"
   end
 
   private
