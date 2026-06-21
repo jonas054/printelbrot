@@ -4,13 +4,13 @@ require 'inline'
 SCALE = 1
 ZOOM_FACTOR = 0.6
 MAX_EXPONENT = 5
+X_OFFSET = -0.1630677793 # -0.2349932
+Y_OFFSET = 1.0261700759 # 0.8281560
 
 # Mandelbrot set viewer
 class Mandelbrot < Gosu::Window
   def initialize
     super((1920.0 / SCALE).round, (1080.0 / SCALE).round, fullscreen: true)
-    @x_offset = -0.1630677793 # -0.2349932
-    @y_offset = 1.0261700759 # 0.8281560
     @max = 100
     @size = 8
   end
@@ -39,19 +39,21 @@ class Mandelbrot < Gosu::Window
   end
 
   def color_of(value)
-    return Gosu::Color::BLACK if value >= @max
-
-    Gosu::Color.from_hsv((3 * 360 * value / @max) % 360,
-                         1.0,
-                         0.5 - 1.0 * value / @max / 2)
+    if value >= @max
+      Gosu::Color::BLACK
+    else
+      Gosu::Color.from_hsv((3 * 360 * value / @max) % 360,
+                           1.0,
+                           0.5 - 1.0 * value / @max / 2)
+    end
   end
 
   def executor
     @current_result = Array.new(height) { [nil] * width }
     height.times do |row|
-      y = coordinate(0.6, row, height, @y_offset)
+      y = coordinate(0.6, row, height, Y_OFFSET)
       width.times do |col|
-        x = coordinate(1.0, col, width, -@x_offset)
+        x = coordinate(1.0, col, width, -X_OFFSET)
         @current_result[row][col] = iterations(x, y, @max)
       end
     end
