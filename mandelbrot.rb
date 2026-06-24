@@ -1,9 +1,11 @@
 require 'gosu' # draw_rect()
+require 'etc'
 require 'inline'
 
 SCALE = 1
 ZOOM_FACTOR = 0.6
 MAX_EXPONENT = 4
+THREAD_COUNT = [Etc.nprocessors, 1].max
 X_OFFSET = -0.1630677793 # -0.2349932
 Y_OFFSET = 1.0261700759 # 0.8281560
 
@@ -55,33 +57,24 @@ class Mandelbrot < Gosu::Window
   end
 
   def executor
-    @current_result = Array.new(height) { [nil] * width }
-    height.times do |row|
-      y = coordinate(0.6, row, height, Y_OFFSET)
-      width.times do |col|
-        x = coordinate(1.0, col, width, -X_OFFSET)
-        @current_result[row][col] = iterations(x, y, @max)
-      end
-    end
+    @current_result = parallel_iterations(width,
+                                          height,
+                                          @max,
+                                          @size,
+                                          X_OFFSET,
+                                          Y_OFFSET,
+                                          THREAD_COUNT)
   end
 
-  def coordinate(scale, pos, full, offset)
-    @size * scale * (pos - full / 2.0) / full - offset
+  inline do |builder|
+    builder.include '<pthread.h>'
+    builder.include '<ruby/thread.h>'
+    builder.include '<stdlib.h>'
+    builder.include '<string.h>'
+    builder.add_link_flags '-pthread'
+    builder.prefix File.read(File.join(__dir__, 'prefix.c'))
+    builder.c_raw File.read(File.join(__dir__, 'parallel_iterations.c')), arity: 7
   end
-
-  inline { |builder| builder.c(<<~C) }
-    long iterations(double x, double y, int max) {
-      int count = 0;
-      double zr = 0, zi = 0, zr2 = 0, zi2 = 0;
-      for (; zr2 + zi2 < 4.0 && count < max; ++count) {
-        zi = 2 * zr * zi + y;
-        zr = zr2 - zi2 + x;
-        zr2 = zr * zr;
-        zi2 = zi * zi;
-      }
-      return count;
-    }
-  C
 end
 
 Mandelbrot.new.show
