@@ -1,5 +1,6 @@
 #if 0
-gcc -pthread -O2 -o mandelbrot mandelbrot.c && ./mandelbrot "$@"
+cat prefix.h prefix.c > /tmp/prefix.c
+gcc -pthread -O2 -o mandelbrot mandelbrot.c /tmp/prefix.c && ./mandelbrot "$@"
 exit
 #endif
 
@@ -13,6 +14,7 @@ exit
 #include <pthread.h>
 #include <sys/ioctl.h>
 #include <unistd.h>
+#include "prefix.h"
 
 int window_height = 0;
 int window_width = 0;
@@ -132,42 +134,15 @@ const int COLORS[] = {
 const int NR_OF_COLORS = sizeof(COLORS) / sizeof(COLORS[0]);
 const int NR_OF_THREADS = 7;
 
-// The central algorithm. Calculate z <- z² + c until z starts to grow
-// exponentially, which is when |z| >= 2. Return the number of iterations
-// until we reach that point, or max if we break early.
-long iterations(double x, double y) {
-  int count = 0;
-  // The real and imaginary parts of z: zr and zi. Calulating the squares zr2
-  // and zi2 one time per loop is both an optimization and a convenience.
-  double zr = 0, zi = 0, zr2 = 0, zi2 = 0;
-  for (; zr2 + zi2 < 4.0 && count < max; ++count) {
-    // (a+b)² = a² + 2ab + b², so... (zr+zi)² = zr² + 2 * zr * zi + zi²
-    // The new zr and zi will be the real and imaginary parts of that result.
-    zi = 2 * zr * zi + y;
-    zr = zr2 - zi2 + x;
-    zr2 = zr * zr;
-    zi2 = zi * zi;
-  }
-  return count;
-}
-
-// Convert a position (pos) on the screen (full), either horizontally or
-// verically, into a floating point number, which is the real or imaginary
-// number the position represents. The scale factor is to compensate for the
-// non-square-ness of the pixels.
-double coordinate(double scale, int pos, int full, double offset) {
-  return size * scale * (pos - full / 2.0) / full - offset;
-}
-
 // Called by each thread to fill in the thread's allotted slots in the result
 // matrix.
 void* executor(void* ptr) {
   long index = (long) ptr;
   for (int row = 0; row < window_height; ++row) {
-    double y = coordinate(0.6, row, window_height, y_offset);
+    double y = mandelbrot_coordinate(size, 0.6, row, window_height, y_offset);
     for (int col = index; col < window_width; col += NR_OF_THREADS) {
-      double x = coordinate(1.0, col, window_width, -x_offset);
-      result[row][col] = (iterations(x, y) - 1) * NR_OF_COLORS / max;
+      double x = mandelbrot_coordinate(size, 1.0, col, window_width, -x_offset);
+      result[row][col] = (mandelbrot_iterations(x, y, max) - 1) * NR_OF_COLORS / max;
     }
   }
   return NULL;
