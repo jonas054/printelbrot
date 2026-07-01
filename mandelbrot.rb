@@ -17,6 +17,8 @@ class Mandelbrot < Gosu::Window
     @size = 8
   end
 
+  def needs_cursor? = false
+
   def update
     @turn = start = Time.now
     @size *= ZOOM_FACTOR
