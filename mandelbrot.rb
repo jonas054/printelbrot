@@ -6,8 +6,8 @@ SCALE = 1
 ZOOM_FACTOR = 0.6
 MAX_EXPONENT = 0.3
 THREAD_COUNT = [Etc.nprocessors, 1].max
-X_OFFSET = -0.1630677793 # -0.2349932
-Y_OFFSET = 1.0261700759 # 0.8281560
+X_OFFSET = -0.1624540581
+Y_OFFSET = -1.0408855897
 
 # Mandelbrot set viewer
 class Mandelbrot < Gosu::Window
