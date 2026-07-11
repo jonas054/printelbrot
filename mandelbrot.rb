@@ -4,7 +4,7 @@ require 'inline'
 
 SCALE = 1
 ZOOM_FACTOR = 0.6
-MAX_EXPONENT = 0.3
+MAX_EXPONENT = 0.4
 THREAD_COUNT = [Etc.nprocessors, 1].max
 X_OFFSET = -0.1624540581
 Y_OFFSET = -1.0408855897
@@ -24,7 +24,7 @@ class Mandelbrot < Gosu::Window
     @size *= ZOOM_FACTOR
     exit if @size < 1e-12
 
-    @max = @max / ZOOM_FACTOR**MAX_EXPONENT
+    @max = 100.0 / @size**MAX_EXPONENT
     @current_result =
       parallel_iterations(width, height, @max, @size, X_OFFSET, Y_OFFSET, THREAD_COUNT)
     puts "Update: #{Time.now - start}, size: #{@size}, max: #{@max}"
