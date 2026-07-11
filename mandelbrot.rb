@@ -25,8 +25,9 @@ class Mandelbrot < Gosu::Window
     exit if @size < 1e-12
 
     @max = @max / ZOOM_FACTOR**MAX_EXPONENT
-    executor
     puts "Update: #{Time.now - start}"
+    @current_result =
+      parallel_iterations(width, height, @max, @size, X_OFFSET, Y_OFFSET, THREAD_COUNT)
   end
 
   def draw
@@ -56,16 +57,6 @@ class Mandelbrot < Gosu::Window
                            1.0,
                            0.5 - 1.0 * value / @max / 2)
     end
-  end
-
-  def executor
-    @current_result = parallel_iterations(width,
-                                          height,
-                                          @max,
-                                          @size,
-                                          X_OFFSET,
-                                          Y_OFFSET,
-                                          THREAD_COUNT)
   end
 
   inline do |builder|
