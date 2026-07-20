@@ -22,7 +22,7 @@ class Mandelbrot < Gosu::Window
   def update
     @turn = start = Time.now
     @size *= ZOOM_FACTOR
-    exit if @size < 1e-12
+    exit if @size < 5e-11
 
     @max = 100.0 / @size**MAX_EXPONENT
     @current_result =
